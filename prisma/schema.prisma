@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Apartment {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  location     String
+  guests       Int
+  beds         Int
+  dailyPrice   Int
+  hourlyPrice  Int?
+  description  String
+  features     String[]
+  status       String           @default("PUBLISHED")
+  sortOrder    Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  images       ApartmentImage[]
+  reservations Reservation[]
+
+  @@index([status, sortOrder])
+}
+
+model ApartmentImage {
+  id          String    @id @default(cuid())
+  apartmentId String
+  url         String
+  alt         String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  publicId    String?
+  apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId, sortOrder])
+}
+
+model Reservation {
+  id            String            @id @default(cuid())
+  apartmentId   String?
+  apartmentName String
+  fullName      String
+  phone         String
+  type          ReservationType
+  checkIn       DateTime?
+  checkOut      DateTime?
+  hourlyDate    DateTime?
+  hourlyTime    String?
+  duration      Int?
+  guestCount    Int
+  note          String?
+  status        ReservationStatus @default(NEW)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  apartment     Apartment?        @relation(fields: [apartmentId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model SiteSettings {
+  logoPublicId     String?
+  heroImagePublicId String?
+  id             String   @id @default("main")
+  title          String   @default("Demir Konaklama")
+  slogan         String?
+  phone          String?
+  whatsapp       String?
+  email          String?
+  address        String?
+  mapUrl         String?
+  instagram      String?
+  logoUrl        String?
+  heroImageUrl   String?
+  heroTitle      String?
+  heroSubtitle   String?
+  aboutTitle     String?
+  aboutContent   String?
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  updatedAt      DateTime @updatedAt
+}
+
+model SitePage {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  content        String
+  seoTitle       String?
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id            String   @id @default(cuid())
+  type          String
+  path          String?
+  apartmentSlug String?
+  device        String?
+  createdAt     DateTime @default(now())
+
+  @@index([type, createdAt])
+}
+
+enum ReservationType {
+  DAILY
+  HOURLY
+}
+
+enum ReservationStatus {
+  NEW
+  TO_CALL
+  CONFIRMED
+  CANCELLED
+}
