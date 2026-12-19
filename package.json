@@ -6,13 +6,13 @@
   "engines": {
     "node": "22.x"
   },
-  "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
-    "start": "next start",
-    "postinstall": "prisma generate",
-    "lint": "next lint"
-  },
+"scripts": {
+  "dev": "prisma generate && next dev",
+  "build": "prisma generate && next build",
+  "start": "prisma generate && next start",
+  "postinstall": "prisma generate",
+  "lint": "next lint"
+},
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "@tailwindcss/postcss": "^4",
