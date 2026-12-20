@@ -5,78 +5,96 @@ import Header from "@/components/Header";
 import { prisma } from "@/lib/prisma";
 import { MessageCircle } from "lucide-react";
 
-
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "main" },
-    select: {
-      title: true,
-      seoTitle: true,
-      seoDescription: true,
-      seoKeywords: true,
-    },
-  });
+  try {
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "main" },
+      select: {
+        title: true,
+        seoTitle: true,
+        seoDescription: true,
+        seoKeywords: true,
+      },
+    });
 
-  const title =
-    settings?.seoTitle?.trim() ||
-    "Demir Konaklama | Gaziantep Günlük Kiralık Daire";
+    const title =
+      settings?.seoTitle?.trim() ||
+      "Demir Konaklama | Gaziantep Günlük Kiralık Daire";
 
-  const description =
-    settings?.seoDescription?.trim() ||
-    "Gaziantep'te temiz, güvenli ve konforlu günlük kiralık daire seçenekleri. Demir Konaklama ile kolay rezervasyon.";
+    const description =
+      settings?.seoDescription?.trim() ||
+      "Gaziantep'te temiz, güvenli ve konforlu günlük kiralık daire seçenekleri. Demir Konaklama ile kolay rezervasyon.";
 
-  return {
-    title,
-    description,
-    keywords: settings?.seoKeywords
-      ?.split(",")
-      .map((keyword) => keyword.trim())
-      .filter(Boolean),
-    openGraph: {
+    return {
       title,
       description,
-      siteName: settings?.title || "Demir Konaklama",
-      locale: "tr_TR",
-      type: "website",
-    },
-  };
-}
+      keywords: settings?.seoKeywords
+        ?.split(",")
+        .map((keyword) => keyword.trim())
+        .filter(Boolean),
+      openGraph: {
+        title,
+        description,
+        siteName: settings?.title || "Demir Konaklama",
+        locale: "tr_TR",
+        type: "website",
+      },
+    };
+  } catch (error) {
+    console.error("SEO AYARLARI VERİTABANI HATASI:", error);
 
+    return {
+      title: "Demir Konaklama | Gaziantep Günlük Kiralık Daire",
+      description:
+        "Gaziantep'te temiz, güvenli ve konforlu günlük kiralık daire seçenekleri.",
+    };
+  }
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "main" },
-    select: {
-      phone: true,
-      whatsapp: true,
-    },
-  });
+  let phone = "";
+  let whatsapp = "";
 
-  const whatsapp = settings?.whatsapp?.replace(/\D/g, "") || "";
+  try {
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "main" },
+      select: {
+        phone: true,
+        whatsapp: true,
+      },
+    });
 
-  const whatsappNumber = whatsapp
-    ? whatsapp.startsWith("0")
-      ? `90${whatsapp.slice(1)}`
-      : whatsapp.startsWith("90")
-        ? whatsapp
-        : `90${whatsapp}`
+    phone = settings?.phone ?? "";
+    whatsapp = settings?.whatsapp ?? "";
+  } catch (error) {
+    console.error("ROOT LAYOUT VERİTABANI HATASI:", error);
+  }
+
+  const whatsappNumber = whatsapp.replace(/\D/g, "");
+
+  const normalizedWhatsapp = whatsappNumber
+    ? whatsappNumber.startsWith("0")
+      ? `90${whatsappNumber.slice(1)}`
+      : whatsappNumber.startsWith("90")
+        ? whatsappNumber
+        : `90${whatsappNumber}`
     : "";
 
   const message =
     "Merhaba, Demir Konaklama web sitenizden aldım numaranızı. Konaklama seçenekleriniz ve müsaitlik durumu hakkında bilgi almak istiyorum.";
 
-  const whatsappHref = whatsappNumber
-    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+  const whatsappHref = normalizedWhatsapp
+    ? `https://wa.me/${normalizedWhatsapp}?text=${encodeURIComponent(message)}`
     : undefined;
 
   return (
     <html lang="tr">
       <body>
-        <Header phone={settings?.phone ?? ""} />
+        <Header phone={phone} />
 
         {children}
 
