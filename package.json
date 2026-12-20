@@ -1,4 +1,3 @@
-
 {
   "name": "demir-konaklama",
   "version": "1.0.0",
@@ -6,15 +5,16 @@
   "engines": {
     "node": "22.x"
   },
-"scripts": {
-  "dev": "prisma generate && next dev",
-  "build": "prisma generate && next build",
-  "start": "next start",
-  "postinstall": "prisma generate",
-  "lint": "next lint"
-},
+  "scripts": {
+    "dev": "prisma generate && next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "postinstall": "prisma generate",
+    "lint": "next lint"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@swc/helpers": "^0.5.24",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -29,6 +29,5 @@
     "react-dom": "19.1.0",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "devDependencies": {}
+  }
 }
