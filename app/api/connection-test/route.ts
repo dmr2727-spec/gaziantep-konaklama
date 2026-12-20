@@ -4,7 +4,7 @@ import net from "node:net";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(): Promise<Response> {
   const databaseUrl = process.env.DATABASE_URL;
 
   if (!databaseUrl) {
@@ -28,7 +28,7 @@ export async function GET() {
     });
   }
 
-  return new Promise((resolve) => {
+  return new Promise<Response>((resolve) => {
     const socket = net.createConnection({ host: hostname, port });
 
     socket.setTimeout(10000);
@@ -53,14 +53,14 @@ export async function GET() {
       );
     });
 
-    socket.on("error", (error) => {
-      resolve(
+    socket.on("error", (error: NodeJS.ErrnoException) => {
+    resolve(
         NextResponse.json({
-          success: false,
-          result: "Bağlantı hatası",
-          error: error.code,
+        success: false,
+        result: "Bağlantı hatası",
+        error: error.code ?? "Bilinmeyen hata",
         })
-      );
+    );
     });
   });
 }
