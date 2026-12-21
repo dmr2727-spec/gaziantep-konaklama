@@ -2,10 +2,15 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const BASE_URL = "https://gaziantepgunlukiralikev.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const apartments = await prisma.apartment.findMany({
+    where: {
+      status: "PUBLISHED",
+    },
     select: {
       slug: true,
       updatedAt: true,
