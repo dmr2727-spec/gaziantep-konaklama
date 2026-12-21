@@ -15,6 +15,7 @@ import {
 import { prisma } from '@/lib/prisma';
 import type { Apartment } from '@/lib/apartments';
 import ReservationForm from '@/components/ReservationForm';
+export const dynamic = "force-dynamic";
 
 const defaultHome =
   'Günlük veya saatlik konaklama seçenekleriyle kendinize uygun daireyi keşfedin.';
